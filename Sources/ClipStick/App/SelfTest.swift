@@ -92,6 +92,17 @@ enum SelfTest {
         let removed = storage.prune(maxItems: 1)
         check(removed.count == all.count - 1, "prune keeps newest N non-favourites", "removed \(removed.count)")
 
+        // Verify autoCopyScreenshotText callback fires for macOS screenshot captures when enabled
+        var autoCopiedText: String?
+        let autoIngest = IngestService(storage: storage)
+        autoIngest.ocrEnabled = { false }
+        autoIngest.autoCopyScreenshotText = { true }
+        autoIngest.onAutoCopyText = { text in autoCopiedText = text }
+        autoIngest.ingest(CaptureDraft(payload: .imageData(ImageProcessingService.pngData(code)!), sourceApp: "Screenshot", sourceBundleID: "com.apple.screencaptureui"))
+        autoIngest.drain()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        check((autoCopiedText ?? "").contains("items"), "autoCopyScreenshotText extracts & publishes text on capture")
+
         // --- Secrets / formatter / colour
         check(SecretDetector.containsSecret("key = sk-ant-api03-abcdefghijklmnop"), "detects Anthropic key")
         check(SecretDetector.containsSecret("token ghp_abcdefghijklmnopqrstuvwxyz1234"), "detects GitHub token")

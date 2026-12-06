@@ -45,6 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         ingest.onUpsert = { [weak vm] item in vm?.upsert(item) }
         ingest.onRemoved = { [weak vm] ids in vm?.remove(ids: ids) }
+        ingest.onAutoCopyText = { [weak self] text in
+            self?.writer.writeText(text)
+            self?.vm.notice = "Extracted screenshot text copied! (⌘V)"
+        }
         monitor.onCapture = { [weak ingest] draft in ingest?.ingest(draft) }
         monitor.start()
 
@@ -60,10 +64,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         recorder = RecordingController(storage: storage, ingest: ingest)
         recorder.onMessage = { [weak self] msg in self?.vm.notice = msg }
         recorder.onSaved = { [weak self] in self?.window.show() }
-        screenshotter = ScreenshotController(storage: storage, ingest: ingest)
+        screenshotter = ScreenshotController(writer: writer, ingest: ingest)
         screenshotter.onMessage = { [weak self] msg in self?.vm.notice = msg }
         hotkey.onRecord = { [weak self] in self?.recorder.toggle() }
-        hotkey.onScreenshot = { [weak self] in self?.screenshotter.capture() }
+        hotkey.onScreenshot = { [weak self] in self?.screenshotter.capture(mode: .image) }
+        hotkey.onSnapText = { [weak self] in self?.screenshotter.capture(mode: .textOCR) }
         hotkey.onPickColor = { [weak self] in self?.vm.pickColor() }
         hotkey.register()
 
@@ -73,7 +78,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func toggleRecording() { recorder.toggle() }
-    func captureScreenshot() { screenshotter.capture() }
+    func captureScreenshot() { screenshotter.capture(mode: .image) }
+    func snapText() { screenshotter.capture(mode: .textOCR) }
     var isRecording: Bool { recorder.isActive }
 
     func checkForUpdates() { Task { await updater.check(interactive: true) } }

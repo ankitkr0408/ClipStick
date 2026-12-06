@@ -27,7 +27,9 @@ final class IngestService: @unchecked Sendable {
     /// Called on the main thread whenever a clip is inserted, bumped or updated. Set once at startup.
     var onUpsert: (@MainActor (ClipItem) -> Void)?
     var onRemoved: (@MainActor ([UUID]) -> Void)?
+    var onAutoCopyText: (@MainActor (String) -> Void)?
     var ocrEnabled: @Sendable () -> Bool = { Preferences.ocrEnabled }
+    var autoCopyScreenshotText: @Sendable () -> Bool = { Preferences.autoCopyScreenshotText }
     var maxItems: @Sendable () -> Int = { Preferences.maxItems }
 
     init(storage: StorageService) { self.storage = storage }
@@ -117,11 +119,16 @@ final class IngestService: @unchecked Sendable {
         )
         insert(item)
 
-        if ocrEnabled() {
+        let runOCR = ocrEnabled() || (autoCopyScreenshotText() && draft.sourceBundleID == "com.apple.screencaptureui")
+        if runOCR {
+            let shouldAutoCopy = autoCopyScreenshotText() && draft.sourceBundleID == "com.apple.screencaptureui"
             ocrQueue.async {
                 guard let text = OCRService.recognize(cg) else { return }
                 self.storage.updateOCR(id: id, text: text)
                 if let updated = self.storage.item(id: id) { self.publish(updated) }
+                if shouldAutoCopy, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    DispatchQueue.main.async { MainActor.assumeIsolated { self.onAutoCopyText?(text) } }
+                }
             }
         }
     }

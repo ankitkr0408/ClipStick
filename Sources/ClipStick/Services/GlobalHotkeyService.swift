@@ -7,9 +7,11 @@ final class GlobalHotkeyService {
     var onPickColor: (() -> Void)?
     var onRecord: (() -> Void)?
     var onScreenshot: (() -> Void)?
+    var onSnapText: (() -> Void)?
     private var recordKeyRef: EventHotKeyRef?
     private var colorKeyRef: EventHotKeyRef?
     private var screenshotKeyRef: EventHotKeyRef?
+    private var snapTextKeyRef: EventHotKeyRef?
     private(set) var label = ""
 
     private var hotKeyRef: EventHotKeyRef?
@@ -36,6 +38,7 @@ final class GlobalHotkeyService {
                     case 2: service.onPickColor?()
                     case 3: service.onRecord?()
                     case 4: service.onScreenshot?()
+                    case 5: service.onSnapText?()
                     default: service.onTrigger?()
                     }
                 }
@@ -57,6 +60,11 @@ final class GlobalHotkeyService {
             let id = EventHotKeyID(signature: OSType(0x434C_4350), id: 4)
             if RegisterEventHotKey(UInt32(kVK_ANSI_S), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &ref) == noErr { screenshotKeyRef = ref }
         }
+        if snapTextKeyRef == nil {
+            var ref: EventHotKeyRef?
+            let id = EventHotKeyID(signature: OSType(0x434C_4350), id: 5)
+            if RegisterEventHotKey(UInt32(kVK_ANSI_T), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &ref) == noErr { snapTextKeyRef = ref }
+        }
         for c in Self.candidates {
             let id = EventHotKeyID(signature: OSType(0x434C_4350), id: 1)
             var ref: EventHotKeyRef?
@@ -75,9 +83,11 @@ final class GlobalHotkeyService {
         if let colorKeyRef { UnregisterEventHotKey(colorKeyRef) }
         if let recordKeyRef { UnregisterEventHotKey(recordKeyRef) }
         if let screenshotKeyRef { UnregisterEventHotKey(screenshotKeyRef) }
+        if let snapTextKeyRef { UnregisterEventHotKey(snapTextKeyRef) }
         hotKeyRef = nil
         colorKeyRef = nil
         recordKeyRef = nil
         screenshotKeyRef = nil
+        snapTextKeyRef = nil
     }
 }

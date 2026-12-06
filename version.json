@@ -1,6 +1,6 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "7d439b5f0153a971e5278a88d70b2521df9ac1105642b94ac332a18c4774133c",
-  "notes": "Make Copy All and Copy for AI work reliably across Finder, browsers, Notes, and chat apps."
+  "sha256": "b4b06e556cae172b059cb5d702e0863a7f9af184f88072f0bf684ffe229908ca",
+  "notes": "Add Option+T Snap Text (Instant OCR) and optional Auto-Copy Text from Screenshots mode."
 }

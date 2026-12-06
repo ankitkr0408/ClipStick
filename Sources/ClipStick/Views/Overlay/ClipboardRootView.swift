@@ -194,7 +194,7 @@ struct ClipboardBrowserView: View {
             HStack(spacing: 14) {
                 if let notice = vm.notice { Text(notice).foregroundStyle(.orange) }
                 else {
-                    hint("↩", "Copy"); hint("␣", "Select"); hint("⌥S", "Screenshot"); hint("⌥R", "Record"); hint("⌥C", "Color"); hint("⌘E", "Edit"); hint("⌘⌫", "Delete"); hint("esc", "Close")
+                    hint("↩", "Copy"); hint("␣", "Select"); hint("⌥S", "Snap"); hint("⌥T", "Text"); hint("⌥R", "Record"); hint("⌥C", "Color"); hint("⌘E", "Edit"); hint("⌘⌫", "Delete"); hint("esc", "Close")
                 }
                 Spacer()
                 Text("\(vm.filtered.count) clips").foregroundStyle(.tertiary)

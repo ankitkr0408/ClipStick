@@ -73,7 +73,7 @@ Access history, toggle folder screenshot watchers, pause capture, or configure b
 - **Record Bug Clip (MP4 / GIF)**: Press `Option + R` (or *Record Bug Clip…* in the menu bar), drag over the area, and record up to 30 s with native ScreenCaptureKit. Stop with the pill or `Option + R` again. You get an MP4 video plus an optional looping GIF (auto-shrunk toward 3 MB for clips up to 15 s) as a card in the HUD. `↩` copies the MP4 video file; use the card's *Copy as GIF* button for animated GIF, or `⌘⇧C` for GitHub markdown (`![bug](bug-….gif)`). Needs the Screen Recording permission, asked on first use.
 - **Pin to screen**: Pin any screenshot or text snippet as an always-on-top floating window for reference while you code.
 - **Copy for AI / Markdown Bundle**: Formats selected logs and screenshots into structured Markdown context ready for LLMs.
-- **Native Vision OCR**: Extracts text and code snippets from captured images in the background.
+- **Native Vision OCR & Instant Snap Text (`Option + T`)**: Extracts text and code snippets from captured images in the background; press `Option + T` to drag-select any text from videos/PDFs/images directly to your clipboard, or enable **Auto-Copy Text from Screenshots** in the menu bar (automatically falls back to keeping the image when no text is detected).
 - **100% Local & Private**: All data is stored in local SQLite and disk storage. Zero cloud sync, zero telemetry, updates only when you ask.
 - **Fluid & Resizable HUD**: Summon the floating panel anytime via hotkey (`Option + Space`), resize from the edges or bottom-right corner, and reposition via the drag handle.
 
@@ -150,6 +150,7 @@ cd ClipStick
 | Shortcut | Action |
 |---|---|
 | **`Option + S`** | **Take Area Screenshot** *(Instant, saves to clipboard & history — no 4-key gymnastics!)* |
+| **`Option + T`** | **Snap Text (Instant OCR)** *(Drag over any video, image, or PDF to copy extracted text straight to clipboard)* |
 | **`Option + R`** | **Record Bug Clip** *(Area select → records 60fps video & GIF <3MB)* |
 | **`Option + C`** | **Pick Color** *(Any pixel HEX / RGB / HSL copy)* |
 | **`Option + Space`** | **Toggle ClipStick Overlay** |
