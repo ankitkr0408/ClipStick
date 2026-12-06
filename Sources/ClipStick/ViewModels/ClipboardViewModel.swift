@@ -114,8 +114,8 @@ final class ClipboardViewModel: ObservableObject {
     }
 
     func copyAndDismiss(_ item: ClipItem) {
-        writer.write([item])
-        dismiss()
+        if writer.write([item]) { dismiss() }
+        else { notice = "Couldn't copy item (file missing)" }
     }
 
     func copyOCR(_ item: ClipItem) {
@@ -139,9 +139,12 @@ final class ClipboardViewModel: ObservableObject {
     func copyAll() {
         let list = selectedItems.isEmpty ? (focusedItem.map { [$0] } ?? []) : selectedItems
         guard !list.isEmpty else { return }
-        writer.write(list)
-        clearSelection()
-        dismiss()
+        if writer.write(list) {
+            clearSelection()
+            dismiss()
+        } else {
+            notice = "Selected items couldn't be copied (files missing)"
+        }
     }
 
     func copyForAI() {

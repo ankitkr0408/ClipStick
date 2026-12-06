@@ -141,6 +141,34 @@ enum SelfTest {
             let writer = ClipboardWriter(storage: storage, monitor: monitor)
             let exportedVideo = writer.exportFiles(for: [videoItem]).first
             check(exportedVideo?.pathExtension.lowercased() == "mp4", "recorded video copies/exports as MP4 instead of GIF", exportedVideo?.lastPathComponent ?? "nil")
+
+            // Verify multi-item Copy All for multiple videos exports distinct MP4s (no same-second collision)
+            let vid2 = ClipItem(
+                id: UUID(), kind: .video, preview: "Bug clip 2", text: storage.blobURL(mp4Blob).path,
+                blobName: mp4Blob, blobExt: "mp4", filePath: nil, byteSize: 1000,
+                contentHash: "rec:test2", createdAt: videoItem.createdAt, sourceApp: "ClipStick",
+                sessionID: nil, isFavorite: false, deletedAt: nil, renderedBlobName: nil)
+            let twoVideos = writer.exportFiles(for: [videoItem, vid2])
+            check(twoVideos.count == 2 && twoVideos[0] != twoVideos[1], "multi-video export keeps unique MP4 filenames", twoVideos.map(\.lastPathComponent).joined(separator: ", "))
+
+            // Verify multi-image Copy All exports real PNG files and mixed Copy All writes string + rtfd
+            let imgBlob1 = "\(UUID().uuidString).png", imgBlob2 = "\(UUID().uuidString).png"
+            try? ImageProcessingService.pngData(red)?.write(to: storage.blobURL(imgBlob1))
+            try? ImageProcessingService.pngData(blue)?.write(to: storage.blobURL(imgBlob2))
+            let img1 = ClipItem(id: UUID(), kind: .image, preview: "Shot 1", blobName: imgBlob1, blobExt: "png", byteSize: 100, contentHash: "i1", createdAt: Date(), isFavorite: false, pixelWidth: 200, pixelHeight: 100)
+            let img2 = ClipItem(id: UUID(), kind: .image, preview: "Shot 2", blobName: imgBlob2, blobExt: "png", byteSize: 100, contentHash: "i2", createdAt: Date(), isFavorite: false, pixelWidth: 100, pixelHeight: 200)
+            let txtItem = ClipItem(id: UUID(), kind: .text, preview: "Error log", text: "Fatal error in App.swift:10", byteSize: 27, contentHash: "t1", createdAt: Date(), isFavorite: false)
+
+            let multiImgOK = writer.write([img1, img2])
+            let pb = NSPasteboard.general
+            let pastedURLs = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            check(multiImgOK && pastedURLs.count == 2, "Copy All (multiple images) writes file URLs for all images", "got \(pastedURLs.count)")
+
+            let mixedOK = writer.write([txtItem, img1, img2])
+            let hasString = (pb.string(forType: .string) ?? "").contains("Fatal error")
+            let hasRTFD = pb.data(forType: .rtfd) != nil
+            let mixedURLs = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            check(mixedOK && hasString && hasRTFD && mixedURLs.count == 2, "Copy All (mixed text + images) writes string + RTFD + files", "str=\(hasString) rtfd=\(hasRTFD) urls=\(mixedURLs.count)")
         } else { check(false, "synthetic test video written") }
 
         print(failures == 0 ? "\nAll self-tests passed." : "\n\(failures) self-test(s) FAILED.")

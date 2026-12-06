@@ -1,6 +1,6 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "d3b5998bf3dc5c9bac37967187d26df68c85a54283a5442beb9aa829b62b694c",
-  "notes": "Copy recorded clips as actual MP4 videos by default (with optional Copy as GIF)."
+  "sha256": "7d439b5f0153a971e5278a88d70b2521df9ac1105642b94ac332a18c4774133c",
+  "notes": "Make Copy All and Copy for AI work reliably across Finder, browsers, Notes, and chat apps."
 }
