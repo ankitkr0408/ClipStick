@@ -124,6 +124,23 @@ enum SelfTest {
                 check(CGImageSourceGetCount(src) >= 20, "GIF has ~12 fps frames", "\(CGImageSourceGetCount(src)) frames")
             }
             check(poster != nil && poster!.width > 0, "poster frame extracted")
+
+            // Verify recorded `.video` clip exports/copies as MP4 even when a companion GIF exists (and even if legacy `text` pointed to GIF).
+            let vidID = UUID()
+            let mp4Blob = "\(vidID.uuidString).mp4"
+            let gifBlob = "\(vidID.uuidString).gif"
+            try? FileManager.default.copyItem(at: mp4, to: storage.blobURL(mp4Blob))
+            try? FileManager.default.copyItem(at: gif, to: storage.blobURL(gifBlob))
+            let videoItem = ClipItem(
+                id: vidID, kind: .video, preview: "Bug clip · 2s", text: storage.blobURL(gifBlob).path,
+                blobName: mp4Blob, blobExt: "mp4", filePath: storage.blobURL(gifBlob).path,
+                byteSize: 1000, contentHash: "rec:test", createdAt: Date(),
+                sourceApp: "ClipStick", sessionID: nil, isFavorite: false, deletedAt: nil,
+                renderedBlobName: gifBlob)
+            let monitor = PasteboardMonitor()
+            let writer = ClipboardWriter(storage: storage, monitor: monitor)
+            let exportedVideo = writer.exportFiles(for: [videoItem]).first
+            check(exportedVideo?.pathExtension.lowercased() == "mp4", "recorded video copies/exports as MP4 instead of GIF", exportedVideo?.lastPathComponent ?? "nil")
         } else { check(false, "synthetic test video written") }
 
         print(failures == 0 ? "\nAll self-tests passed." : "\n\(failures) self-test(s) FAILED.")

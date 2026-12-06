@@ -26,7 +26,9 @@ final class ClipboardWriter {
             switch item.kind {
             case .image:
                 if let w = imageWriter(for: item) { writers.append(w) }
-            case .file, .video:
+            case .video:
+                writers.append(contentsOf: videoURLs(for: item).map { $0 as NSURL })
+            case .file:
                 writers.append(contentsOf: item.fileURLs.map { $0 as NSURL })
             default: break
             }
@@ -73,7 +75,11 @@ final class ClipboardWriter {
                 }
             case .url:
                 md += "- Item \(n) (Link\(from)): \(item.text ?? item.preview)\n"
-            case .file, .video:
+            case .video:
+                let urls = videoURLs(for: item)
+                md += "- Item \(n) (Video\(from)): " + urls.map { "`\($0.lastPathComponent)`" }.joined(separator: ", ") + "\n"
+                fileWriters.append(contentsOf: urls.map { $0 as NSURL })
+            case .file:
                 md += "- Item \(n) (File\(from)): " + item.fileURLs.map { "`\($0.path)`" }.joined(separator: ", ") + "\n"
                 fileWriters.append(contentsOf: item.fileURLs.map { $0 as NSURL })
             default:
@@ -91,9 +97,30 @@ final class ClipboardWriter {
         return md
     }
 
+    /// Copies the animated GIF companion of a recorded clip (when available).
+    func writeGIF(for item: ClipItem) {
+        guard let gifName = item.renderedBlobName else { return }
+        let src = storage.blobURL(gifName)
+        guard FileManager.default.fileExists(atPath: src.path) else { return }
+        let dest = makeExportDirectory().appendingPathComponent("clip-\(Self.stampFormatter.string(from: item.createdAt)).gif")
+        try? FileManager.default.copyItem(at: src, to: dest)
+        commit([dest as NSURL])
+    }
+
     /// `![bug](bug-….gif)` for GitHub issues, plus a nicely named copy of the file so it can be dropped/pasted into the issue.
     func writeMarkdownEmbed(for item: ClipItem) {
-        guard let src = item.fileURLs.first, FileManager.default.fileExists(atPath: src.path) else { return }
+        let src: URL? = {
+            if let gif = item.renderedBlobName {
+                let u = storage.blobURL(gif)
+                if FileManager.default.fileExists(atPath: u.path) { return u }
+            }
+            if let mp4 = item.blobName {
+                let u = storage.blobURL(mp4)
+                if FileManager.default.fileExists(atPath: u.path) { return u }
+            }
+            return item.fileURLs.first(where: { FileManager.default.fileExists(atPath: $0.path) })
+        }()
+        guard let src else { return }
         let stamp = Self.stampFormatter.string(from: item.createdAt)
         let name = "bug-\(stamp).\(src.pathExtension)"
         let dest = makeExportDirectory().appendingPathComponent(name)
@@ -107,6 +134,25 @@ final class ClipboardWriter {
         let f = DateFormatter(); f.dateFormat = "yyyyMMdd-HHmmss"; return f
     }()
 
+    /// Resolves `.video` clips to MP4 files. For ClipStick recordings (`blobName` set), exports a clean-named `.mp4` copy
+    /// so apps never treat a companion `.gif` as an image or show raw UUID filenames.
+    private func videoURLs(for item: ClipItem, in dir: URL? = nil) -> [URL] {
+        if let blob = item.blobName {
+            let src = storage.blobURL(blob)
+            if FileManager.default.fileExists(atPath: src.path) {
+                let d = dir ?? makeExportDirectory()
+                let ext = item.blobExt ?? (src.pathExtension.isEmpty ? "mp4" : src.pathExtension)
+                let dest = d.appendingPathComponent("clip-\(Self.stampFormatter.string(from: item.createdAt)).\(ext)")
+                try? FileManager.default.removeItem(at: dest)
+                if (try? FileManager.default.copyItem(at: src, to: dest)) != nil {
+                    return [dest]
+                }
+                return [src]
+            }
+        }
+        return item.fileURLs.filter { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
     // MARK: Export (drag & drop)
 
     func makeExportDirectory() -> URL {
@@ -115,7 +161,7 @@ final class ClipboardWriter {
         return dir
     }
 
-    /// Real files for the given clips: annotated PNG copies for images, original paths for files.
+    /// Real files for the given clips: annotated PNG copies for images, MP4 videos, and original paths for files.
     func exportFiles(for items: [ClipItem]) -> [URL] {
         var urls: [URL] = []
         var dir: URL?
@@ -129,7 +175,11 @@ final class ClipboardWriter {
                 dir = d
                 let dest = d.appendingPathComponent("screenshot-\(shot).png")
                 if (try? FileManager.default.copyItem(at: storage.blobURL(src), to: dest)) != nil { urls.append(dest) }
-            case .file, .video:
+            case .video:
+                let d = dir ?? makeExportDirectory()
+                dir = d
+                urls.append(contentsOf: videoURLs(for: item, in: d))
+            case .file:
                 urls.append(contentsOf: item.fileURLs.filter { FileManager.default.fileExists(atPath: $0.path) })
             default: break
             }

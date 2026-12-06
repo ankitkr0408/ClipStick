@@ -1,6 +1,6 @@
 {
-  "version": "0.3.1",
+  "version": "0.3.2",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "3f75ee6ab77fe6e2aa62728cadc520bf100896c3b5faace5c4341b5f7d8115e7",
-  "notes": "Fix Screen Recording permission flow, prevent overlapping system alerts, and clear stale TCC cache on update."
+  "sha256": "d3b5998bf3dc5c9bac37967187d26df68c85a54283a5442beb9aa829b62b694c",
+  "notes": "Copy recorded clips as actual MP4 videos by default (with optional Copy as GIF)."
 }

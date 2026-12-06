@@ -130,6 +130,12 @@ final class ClipboardViewModel: ObservableObject {
         dismiss()
     }
 
+    func copyGIF(_ item: ClipItem) {
+        guard item.kind == .video, item.renderedBlobName != nil else { return }
+        writer.writeGIF(for: item)
+        dismiss()
+    }
+
     func copyAll() {
         let list = selectedItems.isEmpty ? (focusedItem.map { [$0] } ?? []) : selectedItems
         guard !list.isEmpty else { return }

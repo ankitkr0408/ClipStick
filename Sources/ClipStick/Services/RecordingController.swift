@@ -88,12 +88,11 @@ final class RecordingController: ObservableObject {
                 posterSaved = (try? png.write(to: storage.thumbURL(posterName), options: .atomic)) != nil
                 w = poster.width; h = poster.height
             }
-            let shareable = gif ?? mp4Dest
-            let size = (try? shareable.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            let size = (try? mp4Dest.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             let secs = Int(duration.rounded())
             return ClipItem(
-                id: id, kind: .video, preview: "Bug clip · \(secs)s", text: shareable.path,
-                blobName: mp4Name, blobExt: "mp4", thumbName: posterSaved ? posterName : nil, filePath: shareable.path,
+                id: id, kind: .video, preview: "Bug clip · \(secs)s", text: mp4Dest.path,
+                blobName: mp4Name, blobExt: "mp4", thumbName: posterSaved ? posterName : nil, filePath: mp4Dest.path,
                 byteSize: Int64(size), contentHash: IngestService.sha256("rec:" + id.uuidString), createdAt: Date(),
                 sourceApp: "ClipStick", sessionID: nil, isFavorite: false, deletedAt: nil,
                 renderedBlobName: gif == nil ? nil : gifName, pixelWidth: w, pixelHeight: h)
@@ -101,7 +100,7 @@ final class RecordingController: ObservableObject {
         guard let item = result else { onMessage?("Couldn't save the recording"); return }
         ingest.insertRecording(item)
         let mb = String(format: "%.1f", Double(item.byteSize) / 1_000_000)
-        onMessage?("Saved bug clip (\(item.renderedBlobName == nil ? "MP4" : "GIF"), \(mb) MB) — ↩ copy · ⌘⇧C markdown")
+        onMessage?("Saved bug clip (MP4\(item.renderedBlobName != nil ? " + GIF" : ""), \(mb) MB) — ↩ copy video · ⌘⇧C markdown")
         onSaved?()
     }
 

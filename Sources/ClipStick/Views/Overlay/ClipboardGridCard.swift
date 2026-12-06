@@ -86,7 +86,7 @@ struct ClipboardGridCard: View {
         case .video where item.thumbName != nil:
             ThumbnailView(url: vm.storage.thumbURL(item.thumbName!))
                 .overlay(alignment: .bottomLeading) {
-                    Label(item.renderedBlobName != nil ? "GIF" : "MP4", systemImage: "play.fill")
+                    Label(item.renderedBlobName != nil ? "MP4 · GIF" : "MP4", systemImage: "play.fill")
                         .font(.system(size: 9, weight: .bold)).padding(.horizontal, 6).padding(.vertical, 3)
                         .background(Capsule().fill(.black.opacity(0.65))).foregroundStyle(.white).padding(6)
                 }
@@ -128,8 +128,9 @@ struct ClipboardGridCard: View {
                 action("arrow.uturn.backward", "Restore") { vm.restore(item) }
                 action("trash.slash", "Delete forever") { vm.delete(item) }
             } else {
-                action("doc.on.doc", "Copy") { vm.copyAndDismiss(item) }
-                if item.kind == .video, item.blobExt == "mp4" { action("text.badge.plus", "Copy as GitHub markdown (⌘⇧C)") { vm.copyMarkdown(item) } }
+                action("doc.on.doc", item.kind == .video ? "Copy video (MP4)" : "Copy") { vm.copyAndDismiss(item) }
+                if item.kind == .video, item.renderedBlobName != nil { action("photo.on.rectangle", "Copy as GIF") { vm.copyGIF(item) } }
+                if item.kind == .video { action("text.badge.plus", "Copy as GitHub markdown (⌘⇧C)") { vm.copyMarkdown(item) } }
                 if item.kind != .video { action("pin", "Pin on top of screen") { vm.pin(item) } }
                 if vm.canFormat(item) { action("curlybraces", "Format & copy (JSON / SQL)") { vm.formatAndCopy(item) } }
                 if item.kind == .image {
@@ -172,7 +173,7 @@ struct ClipboardGridCard: View {
             if item.kind == .image, let ocr = item.ocrText, !ocr.isEmpty {
                 Image(systemName: "text.viewfinder").font(.system(size: 10)).foregroundStyle(.secondary).help("Text recognised")
             }
-            if item.renderedBlobName != nil {
+            if item.kind == .image, item.renderedBlobName != nil {
                 Image(systemName: "pencil.tip.crop.circle").font(.system(size: 10)).foregroundStyle(Color.accentColor).help("Annotated")
             }
             if item.isFavorite { Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(.yellow) }
