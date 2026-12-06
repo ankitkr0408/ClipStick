@@ -135,6 +135,9 @@ final class UpdateService {
         // Detached helper: waits for this process to quit, swaps the bundle (restoring the old one on failure), relaunches.
         let script = """
         while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+        if codesign -dv "$2" 2>&1 | grep -q "Signature=adhoc"; then
+            tccutil reset ScreenCapture dev.clipstick.app >/dev/null 2>&1 || true
+        fi
         BACKUP="$2.old-$$"
         mv "$2" "$BACKUP" && { mv "$3" "$2" && rm -rf "$BACKUP" || mv "$BACKUP" "$2"; }
         rm -rf "$4"

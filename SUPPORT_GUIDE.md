@@ -9,10 +9,11 @@ A complete reference guide covering every common scenario for both **non-technic
 - [Scenario 1: macOS Security Warning ("ClipStick Not Opened" / "Cannot verify developer")](#scenario-1-macos-security-warning-clipstick-not-opened--cannot-verify-developer)
 - [Scenario 2: "Where is the app? I can't find a window open!"](#scenario-2-where-is-the-app-i-cant-find-a-window-open)
 - [Scenario 3: "No developer tools found" / Xcode Compilation Error](#scenario-3-no-developer-tools-found--xcode-compilation-error)
-- [Scenario 4: Screenshots are not auto-importing](#scenario-4-screenshots-are-not-auto-importing)
-- [Scenario 5: Apple Silicon (M1/M2/M3/M4) vs Intel Macs](#scenario-5-apple-silicon-m1m2m3m4-vs-intel-macs)
-- [Scenario 6: Launch Automatically on Mac Startup](#scenario-6-launch-automatically-on-mac-startup)
-- [Scenario 7: How to Clear Data or Completely Uninstall](#scenario-7-how-to-clear-data-or-completely-uninstall)
+- [Scenario 4: "Couldn't start recording" / Screen Recording Permission Keeps Failing (Even When ON)](#scenario-4-couldnt-start-recording--screen-recording-permission-keeps-failing-even-when-on)
+- [Scenario 5: Screenshots are not auto-importing](#scenario-5-screenshots-are-not-auto-importing)
+- [Scenario 6: Apple Silicon (M1/M2/M3/M4) vs Intel Macs](#scenario-6-apple-silicon-m1m2m3m4-vs-intel-macs)
+- [Scenario 7: Launch Automatically on Mac Startup](#scenario-7-launch-automatically-on-mac-startup)
+- [Scenario 8: How to Clear Data or Completely Uninstall](#scenario-8-how-to-clear-data-or-completely-uninstall)
 
 ---
 
@@ -88,7 +89,28 @@ We provide a universal pre-compiled binary that runs directly on any Mac:
 
 ---
 
-### Scenario 4: Screenshots are not auto-importing
+### Scenario 4: "Couldn't start recording" / Screen Recording Permission Keeps Failing (Even When ON)
+
+#### Why this happens:
+1. **Quit & Reopen required:** macOS does not apply Screen Recording permission to an already-running app until it is quit and reopened.
+2. **Stale TCC permission cache (after updating or rebuilding from source):** Open-source Mac apps without a paid Apple Developer certificate use ad-hoc code signing. Every new build has a different internal signature (`CDHash`), so macOS may keep showing ClipStick toggled **ON** in Settings while silently blocking capture for the new binary.
+3. **macOS Sequoia (15+) confirmation prompt:** Newer macOS versions also show a system prompt (*"Screen Recording..."* with *Open System Settings* / *Deny*). If *Deny* was clicked or the prompt appeared behind another window, capture is blocked.
+
+#### Solution (Settings — No Terminal):
+1. Open **System Settings → Privacy & Security → Screen & System Audio Recording**.
+2. If **ClipStick** is already in the list (even if toggled ON), select it and click the **`−` (minus)** button at the bottom to remove the old entry (do the same in *System Audio Recording Only* if listed).
+3. Quit ClipStick completely (`Cmd + Q` or **Menu Bar → Quit ClipStick**), reopen ClipStick from `/Applications`, and re-enable the toggle when prompted.
+
+#### Terminal Solution (Fastest for Developers):
+Reset macOS's Screen Recording entry for ClipStick cleanly, then relaunch:
+```bash
+tccutil reset ScreenCapture dev.clipstick.app
+```
+> **Note for Developers rebuilding locally:** Set a consistent signing identity when running `./scripts/build.sh` if you have one (`CODESIGN_IDENTITY="Apple Development: Your Name" ./scripts/build.sh`), and always run ClipStick from `/Applications/ClipStick.app` rather than `build/ClipStick.app`.
+
+---
+
+### Scenario 5: Screenshots are not auto-importing
 
 #### How to check:
 1. Click the ClipStick icon in your top menu bar.
@@ -99,7 +121,7 @@ We provide a universal pre-compiled binary that runs directly on any Mac:
 
 ---
 
-### Scenario 5: Apple Silicon (M1/M2/M3/M4) vs Intel Macs
+### Scenario 6: Apple Silicon (M1/M2/M3/M4) vs Intel Macs
 
 #### Native Universal Binary:
 ClipStick is compiled as a **Universal Mach-O 64-bit Binary** supporting both:
@@ -110,7 +132,7 @@ It runs at native speed on both architectures with zero emulation required.
 
 ---
 
-### Scenario 6: Launch Automatically on Mac Startup
+### Scenario 7: Launch Automatically on Mac Startup
 
 1. Click the ClipStick icon in your top menu bar.
 2. Click **"Launch at Login"** so a checkmark (`✓`) appears.
@@ -118,7 +140,7 @@ It runs at native speed on both architectures with zero emulation required.
 
 ---
 
-### Scenario 7: How to Clear Data or Completely Uninstall
+### Scenario 8: How to Clear Data or Completely Uninstall
 
 #### Clear History & Data:
 - Click the ClipStick menu bar icon → **Clear History…**

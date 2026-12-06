@@ -30,6 +30,7 @@ final class RecordingController: ObservableObject {
     }
 
     private func begin() {
+        guard ScreenRecorder.ensureScreenPermission(onMessage: onMessage) else { return }
         selecting = true
         RegionSelector.select { [weak self] selection in
             guard let self else { return }
@@ -43,18 +44,7 @@ final class RecordingController: ObservableObject {
         do {
             try await recorder.start(screen: screen, rect: rect)
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Couldn't start recording"
-            alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: "OK")
-            if case ScreenRecorder.RecorderError.permissionDenied = error {
-                alert.addButton(withTitle: "Open System Settings")
-            }
-            NSApp.activate(ignoringOtherApps: true)
-            if alert.runModal() == .alertSecondButtonReturn,
-               let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                NSWorkspace.shared.open(url)
-            }
+            ScreenRecorder.presentErrorAlert(title: "Couldn't start recording", error: error)
             return
         }
         elapsed = 0

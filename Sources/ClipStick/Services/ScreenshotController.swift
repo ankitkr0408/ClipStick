@@ -18,6 +18,7 @@ final class ScreenshotController {
 
     func capture() {
         guard !selecting else { return }
+        guard ScreenRecorder.ensureScreenPermission(onMessage: onMessage) else { return }
         selecting = true
         RegionSelector.select { [weak self] selection in
             guard let self else { return }
@@ -53,18 +54,7 @@ final class ScreenshotController {
             onMessage?("Screenshot copied to clipboard! (⌘V)")
             onCaptured?()
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Couldn't take screenshot"
-            alert.informativeText = error.localizedDescription
-            alert.addButton(withTitle: "OK")
-            if case ScreenRecorder.RecorderError.permissionDenied = error {
-                alert.addButton(withTitle: "Open System Settings")
-            }
-            NSApp.activate(ignoringOtherApps: true)
-            if alert.runModal() == .alertSecondButtonReturn,
-               let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                NSWorkspace.shared.open(url)
-            }
+            ScreenRecorder.presentErrorAlert(title: "Couldn't take screenshot", error: error)
         }
     }
 }

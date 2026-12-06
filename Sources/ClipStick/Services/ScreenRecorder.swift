@@ -77,11 +77,75 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
     var isRecording: Bool { stream != nil }
     /// Called if the system stops the stream by itself (display unplugged, permission revoked…).
     var onUnexpectedStop: (() -> Void)?
+    private static var didRequestPermissionThisLaunch = false
 
     static func hasPermission() -> Bool { CGPreflightScreenCaptureAccess() }
 
+    /// Checks Screen Recording access *before* showing the selection overlay.
+    /// Avoids covering macOS's own system prompt with a ClipStick modal alert on first request.
+    static func ensureScreenPermission(onMessage: ((String) -> Void)?) -> Bool {
+        if CGPreflightScreenCaptureAccess() { return true }
+        if !didRequestPermissionThisLaunch {
+            didRequestPermissionThisLaunch = true
+            if CGRequestScreenCaptureAccess() { return true }
+            onMessage?("Allow Screen Recording in the macOS prompt, then Relaunch ClipStick.")
+            return false
+        }
+        presentPermissionAlert(title: "Screen Recording permission required")
+        return false
+    }
+
+    static func presentErrorAlert(title: String, error: Error) {
+        if case RecorderError.permissionDenied = error {
+            presentPermissionAlert(title: title)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
+
+    static func presentPermissionAlert(title: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = """
+        ClipStick needs Screen Recording permission to capture your screen.
+
+        1. Open System Settings → Privacy & Security → Screen & System Audio Recording and turn ClipStick ON.
+        2. If ClipStick is ALREADY ON (after an update or rebuild), select it, click (−) below the list to remove it, then re-enable it.
+        3. Click "Relaunch ClipStick" so macOS applies the permission.
+        """
+        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Relaunch ClipStick")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        switch alert.runModal() {
+        case .alertFirstButtonReturn:
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                NSWorkspace.shared.open(url)
+            }
+        case .alertSecondButtonReturn:
+            relaunchApp()
+        default:
+            break
+        }
+    }
+
+    static func relaunchApp() {
+        let path = Bundle.main.bundlePath
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; open \"$2\"", "relaunch", "\(pid)", path]
+        try? p.run()
+        NSApp.terminate(nil)
+    }
+
     func start(screen: NSScreen, rect: CGRect) async throws {
-        guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else { throw RecorderError.permissionDenied }
+        guard CGPreflightScreenCaptureAccess() else { throw RecorderError.permissionDenied }
         let content: SCShareableContent
         do { content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true) }
         catch { throw RecorderError.permissionDenied }
@@ -134,35 +198,37 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
         DispatchQueue.main.async { MainActor.assumeIsolated { self.onUnexpectedStop?() } }
     }
 
-    /// Captures a static screenshot of the given display rectangle using ScreenCaptureKit with fallback to CGWindowListCreateImage.
+    /// Captures a static screenshot of the given display rectangle using ScreenCaptureKit.
     static func captureScreenshot(screen: NSScreen, rect: CGRect) async throws -> CGImage {
-        guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+        guard CGPreflightScreenCaptureAccess() else {
             throw RecorderError.permissionDenied
         }
+        let content: SCShareableContent
         do {
-            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
-            let displayID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
-            guard let display = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first else {
-                throw RecorderError.noDisplay
-            }
-            let own = content.applications.filter { $0.bundleIdentifier == Bundle.main.bundleIdentifier }
-            let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
+            content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        } catch {
+            throw RecorderError.permissionDenied
+        }
+        let displayID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+        guard let display = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first else {
+            throw RecorderError.noDisplay
+        }
+        let own = content.applications.filter { $0.bundleIdentifier == Bundle.main.bundleIdentifier }
+        let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
 
-            let local = CGRect(x: rect.minX - screen.frame.minX, y: screen.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
-            let scale = screen.backingScaleFactor
-            let config = SCStreamConfiguration()
-            config.sourceRect = local
-            config.width = max(2, Int(rect.width * scale))
-            config.height = max(2, Int(rect.height * scale))
-            config.showsCursor = false
+        let local = CGRect(x: rect.minX - screen.frame.minX, y: screen.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
+        let scale = screen.backingScaleFactor
+        let config = SCStreamConfiguration()
+        config.sourceRect = local
+        config.width = max(2, Int(rect.width * scale))
+        config.height = max(2, Int(rect.height * scale))
+        config.showsCursor = false
 
+        do {
             return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         } catch {
-            // Fallback to CGWindowListCreateImage
-            let localY = screen.frame.maxY - rect.maxY
-            let captureRect = CGRect(x: rect.minX, y: localY, width: rect.width, height: rect.height)
-            if let img = CGWindowListCreateImage(captureRect, .optionOnScreenOnly, kCGNullWindowID, .bestResolution) {
-                return img
+            if !CGPreflightScreenCaptureAccess() {
+                throw RecorderError.permissionDenied
             }
             throw error
         }

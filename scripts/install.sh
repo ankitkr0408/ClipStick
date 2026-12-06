@@ -42,6 +42,13 @@ pkill -x ClipCoard 2>/dev/null || true
 pkill -x ClipStick 2>/dev/null || true
 sleep 0.5
 rm -rf "$DEST_DIR/ClipCoard.app"
+if [ -d "$DEST" ]; then
+    # Replacing an ad-hoc signed bundle changes its CDHash; reset stale Screen Recording TCC entry
+    # so macOS does not show the toggle ON while silently blocking capture.
+    if codesign -dv "$DEST" 2>&1 | grep -q "Signature=adhoc"; then
+        tccutil reset ScreenCapture dev.clipstick.app >/dev/null 2>&1 || true
+    fi
+fi
 rm -rf "$DEST"
 
 echo "Installing to $DEST..."

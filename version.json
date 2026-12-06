@@ -1,6 +1,6 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "cf01029fae9b182ddad71553e13ec93de167eebf6abafde4214925ba585f059d",
-  "notes": "Bug fixes and improvements."
+  "sha256": "3f75ee6ab77fe6e2aa62728cadc520bf100896c3b5faace5c4341b5f7d8115e7",
+  "notes": "Fix Screen Recording permission flow, prevent overlapping system alerts, and clear stale TCC cache on update."
 }

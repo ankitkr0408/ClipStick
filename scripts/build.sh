@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="0.3.0"
-BUILD_NUMBER="3"
+VERSION="0.3.1"
+BUILD_NUMBER="4"
 APP="build/ClipStick.app"
 BIN="build/ClipStick"
 mkdir -p build downloads
@@ -66,7 +66,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>ClipStick imports new screenshots saved to your Documents folder.</string>
 </dict></plist>
 PLIST
-codesign --force --sign - "$APP" >/dev/null 2>&1 || true
+codesign --force --sign "${CODESIGN_IDENTITY:--}" "$APP" >/dev/null 2>&1 || true
 (cd build && rm -f "ClipStick-v$VERSION-macOS.zip" && zip -rq "ClipStick-v$VERSION-macOS.zip" "ClipStick.app")
 cp "build/ClipStick-v$VERSION-macOS.zip" "downloads/ClipStick.zip"
 # Update manifest read by the in-app "Check for Updates…" (commit + push it together with downloads/ClipStick.zip).
