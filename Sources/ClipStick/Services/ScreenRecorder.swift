@@ -114,16 +114,16 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
         alert.informativeText = """
         ClipStick needs Screen Recording permission to capture your screen.
 
-        1. Open System Settings → Privacy & Security → Screen & System Audio Recording and turn ClipStick ON.
-        2. If ClipStick is ALREADY ON (after an update or rebuild), select it, click (−) below the list to remove it, then re-enable it.
-        3. Click "Relaunch ClipStick" so macOS applies the permission.
+        • If ClipStick is ALREADY ON in System Settings (after an update or rebuild), macOS cached the old app signature.
+        • Click "Reset & Open Settings" below to clear the stale entry, turn ClipStick ON for the new build, then click "Relaunch ClipStick".
         """
-        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Reset & Open Settings")
         alert.addButton(withTitle: "Relaunch ClipStick")
         alert.addButton(withTitle: "Cancel")
         NSApp.activate(ignoringOtherApps: true)
         switch alert.runModal() {
         case .alertFirstButtonReturn:
+            resetAndRequestPermission()
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
                 NSWorkspace.shared.open(url)
             }
@@ -132,6 +132,19 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
         default:
             break
         }
+    }
+
+    /// Clears any stale TCC ScreenCapture entry for this bundle ID (common after ad-hoc rebuilds) and re-prompts cleanly.
+    static func resetAndRequestPermission() {
+        if let bundleID = Bundle.main.bundleIdentifier {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            p.arguments = ["reset", "ScreenCapture", bundleID]
+            try? p.run()
+            p.waitUntilExit()
+        }
+        didRequestPermissionThisLaunch = true
+        _ = CGRequestScreenCaptureAccess()
     }
 
     static func relaunchApp() {

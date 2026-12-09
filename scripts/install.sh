@@ -43,11 +43,15 @@ pkill -x ClipStick 2>/dev/null || true
 sleep 0.5
 rm -rf "$DEST_DIR/ClipCoard.app"
 if [ -d "$DEST" ]; then
-    # Replacing an ad-hoc signed bundle changes its CDHash; reset stale Screen Recording TCC entry
-    # so macOS does not show the toggle ON while silently blocking capture.
-    if codesign -dv "$DEST" 2>&1 | grep -q "Signature=adhoc"; then
-        tccutil reset ScreenCapture dev.clipstick.app >/dev/null 2>&1 || true
-    fi
+    # Replacing an ad-hoc signed bundle changes its CDHash; reset stale TCC entries
+    # so macOS does not show toggles ON while silently blocking capture.
+    SIG_INFO=$(codesign -dv "$DEST" 2>&1 || true)
+    case "$SIG_INFO" in
+        *"Signature=adhoc"*)
+            tccutil reset ScreenCapture dev.clipstick.app >/dev/null 2>&1 || true
+            tccutil reset SystemPolicyDesktopFolder dev.clipstick.app >/dev/null 2>&1 || true
+            ;;
+    esac
 fi
 rm -rf "$DEST"
 

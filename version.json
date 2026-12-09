@@ -1,6 +1,6 @@
 {
-  "version": "0.3.5",
+  "version": "0.3.6",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "e4b54018eba968aa83beed4de5876eff620d0d959d01bef0c2e0707b13e4c4ed",
-  "notes": "Keep capture modes simple and predictable: ⌥S for image screenshots, ⌥T for text OCR, and ⌥R for video."
+  "sha256": "6dcd04c78c00aa026161e6f5f585e9a56e30c1975f250931a5abb92a971f44bb",
+  "notes": "Fix TCC reset race in installer and add one-click Reset & Open Settings recovery."
 }
