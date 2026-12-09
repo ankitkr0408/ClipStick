@@ -29,7 +29,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let pauseItem = NSMenuItem()
     private let watchItem = NSMenuItem()
     private let ocrItem = NSMenuItem()
-    private let autoCopyTextItem = NSMenuItem()
     private let showItem = NSMenuItem()
     private let screenshotItem = NSMenuItem()
     private let snapTextItem = NSMenuItem()
@@ -67,7 +66,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             (pauseItem, "Pause Capturing", #selector(togglePause)),
             (watchItem, "Import Screenshots from Folder", #selector(toggleWatch)),
             (ocrItem, "Recognise Text in Screenshots (OCR)", #selector(toggleOCR)),
-            (autoCopyTextItem, "Auto-Copy Text from Screenshots", #selector(toggleAutoCopyText)),
             (loginItem, "Launch at Login", #selector(toggleLogin)),
         ] {
             mi.title = title
@@ -108,7 +106,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         pauseItem.state = Preferences.capturePaused ? .on : .off
         watchItem.state = Preferences.watchScreenshots ? .on : .off
         ocrItem.state = Preferences.ocrEnabled ? .on : .off
-        autoCopyTextItem.state = Preferences.autoCopyScreenshotText ? .on : .off
         loginItem.state = app.launchAtLoginEnabled ? .on : .off
         autoUpdateItem.state = Preferences.autoCheckUpdates ? .on : .off
     }
@@ -120,7 +117,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func togglePause() { app.setPaused(!Preferences.capturePaused); updateIcon() }
     @objc private func toggleWatch() { app.setWatchScreenshots(!Preferences.watchScreenshots) }
     @objc private func toggleOCR() { Preferences.ocrEnabled.toggle() }
-    @objc private func toggleAutoCopyText() { Preferences.autoCopyScreenshotText.toggle() }
     @objc private func toggleLogin() { app.setLaunchAtLogin(!app.launchAtLoginEnabled) }
     @objc private func checkUpdates() { app.checkForUpdates() }
     @objc private func toggleAutoUpdate() { Preferences.autoCheckUpdates.toggle() }

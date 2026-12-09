@@ -55,26 +55,6 @@ final class ScreenshotController {
             f.dateFormat = "yyyy-MM-dd HH.mm.ss"
             let title = "Screenshot \(f.string(from: Date()))"
 
-            if Preferences.autoCopyScreenshotText {
-                let text = await Task.detached(priority: .userInitiated) { OCRService.recognize(cgImage) }.value
-                let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if !trimmed.isEmpty, let extracted = text {
-                    writer.writeText(extracted)
-                    NSSound(named: "Tink")?.play()
-                    ingest.ingest(CaptureDraft(payload: .imageData(png), title: title, sourceApp: "ClipStick"))
-                    onMessage?("Screenshot saved & text copied! (⌘V)")
-                    onCaptured?()
-                    return
-                }
-                // Smart fallback: no text detected → keep the image on the clipboard instead of wiping it.
-                writer.writeImage(png: png)
-                NSSound(named: "Tink")?.play()
-                ingest.ingest(CaptureDraft(payload: .imageData(png), title: title, sourceApp: "ClipStick"))
-                onMessage?("No text found — screenshot copied as image! (⌘V)")
-                onCaptured?()
-                return
-            }
-
             writer.writeImage(png: png)
             NSSound(named: "Tink")?.play()
             ingest.ingest(CaptureDraft(payload: .imageData(png), title: title, sourceApp: "ClipStick"))

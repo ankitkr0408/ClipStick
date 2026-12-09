@@ -1,6 +1,6 @@
 {
-  "version": "0.3.4",
+  "version": "0.3.5",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "b4b06e556cae172b059cb5d702e0863a7f9af184f88072f0bf684ffe229908ca",
-  "notes": "Add Option+T Snap Text (Instant OCR) and optional Auto-Copy Text from Screenshots mode."
+  "sha256": "e4b54018eba968aa83beed4de5876eff620d0d959d01bef0c2e0707b13e4c4ed",
+  "notes": "Keep capture modes simple and predictable: ⌥S for image screenshots, ⌥T for text OCR, and ⌥R for video."
 }

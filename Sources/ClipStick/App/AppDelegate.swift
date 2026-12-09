@@ -45,10 +45,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         ingest.onUpsert = { [weak vm] item in vm?.upsert(item) }
         ingest.onRemoved = { [weak vm] ids in vm?.remove(ids: ids) }
-        ingest.onAutoCopyText = { [weak self] text in
-            self?.writer.writeText(text)
-            self?.vm.notice = "Extracted screenshot text copied! (⌘V)"
-        }
         monitor.onCapture = { [weak ingest] draft in ingest?.ingest(draft) }
         monitor.start()
 

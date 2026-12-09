@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="0.3.4"
-BUILD_NUMBER="7"
+VERSION="0.3.5"
+BUILD_NUMBER="8"
 APP="build/ClipStick.app"
 BIN="build/ClipStick"
 mkdir -p build downloads

@@ -5,7 +5,6 @@ enum Preferences {
         static let paused = "capturePaused"
         static let watchScreenshots = "watchScreenshotFolder"
         static let ocr = "ocrOnCapture"
-        static let autoCopyScreenshotText = "autoCopyScreenshotText"
         static let stitchSpacing = "stitchDividerSpacing"
         static let maxItems = "maxHistoryItems"
         static let autoUpdate = "autoCheckUpdates"
@@ -31,10 +30,6 @@ enum Preferences {
     static var ocrEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Key.ocr) }
         set { UserDefaults.standard.set(newValue, forKey: Key.ocr) }
-    }
-    static var autoCopyScreenshotText: Bool {
-        get { UserDefaults.standard.bool(forKey: Key.autoCopyScreenshotText) }
-        set { UserDefaults.standard.set(newValue, forKey: Key.autoCopyScreenshotText) }
     }
     /// Off by default: ClipStick makes no network calls unless the user opts in or clicks "Check for Updates…".
     static var autoCheckUpdates: Bool {
