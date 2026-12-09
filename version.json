@@ -1,6 +1,6 @@
 {
-  "version": "0.3.6",
+  "version": "0.3.7",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "6dcd04c78c00aa026161e6f5f585e9a56e30c1975f250931a5abb92a971f44bb",
-  "notes": "Fix TCC reset race in installer and add one-click Reset & Open Settings recovery."
+  "sha256": "3e8b8ea8aabfe8786e40535813b8bc2c152bc0a1e7aa149e018a05937884123d",
+  "notes": "Record compact 720p @ 20 fps MP4 clips capped under 10 MB for 30s recordings."
 }

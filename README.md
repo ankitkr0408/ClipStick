@@ -70,7 +70,7 @@ Access history, toggle folder screenshot watchers, pause capture, or configure b
 - **Auto-redact secrets**: One click in the editor's Privacy menu finds API keys (Anthropic, OpenAI, GitHub, AWS, Stripe…), JWTs, private keys, emails, phone numbers and `password=…` lines via on-device OCR and blacks them out.
 - **JSON / SQL formatter**: Messy JSON or one-line SQL on your clipboard gets a `{}` button on its card to copy a pretty-printed version, fully offline.
 - **Colour picker & palette**: Press `Option + C` anywhere (or use the eyedropper in the HUD) to copy any pixel's HEX; the palette button on a screenshot copies its 5 dominant colours. RGB and HSL are shown too.
-- **Record Bug Clip (MP4 / GIF)**: Press `Option + R` (or *Record Bug Clip…* in the menu bar), drag over the area, and record up to 30 s with native ScreenCaptureKit. Stop with the pill or `Option + R` again. You get an MP4 video plus an optional looping GIF (auto-shrunk toward 3 MB for clips up to 15 s) as a card in the HUD. `↩` copies the MP4 video file; use the card's *Copy as GIF* button for animated GIF, or `⌘⇧C` for GitHub markdown (`![bug](bug-….gif)`). Needs the Screen Recording permission, asked on first use.
+- **Record Bug Clip (MP4 / GIF)**: Press `Option + R` (or *Record Bug Clip…* in the menu bar), drag over the area, and record up to 30 s in compact HD (720p @ 20 fps, guaranteed ≤ 10 MB for 30 s) with native ScreenCaptureKit. Stop with the pill or `Option + R` again. You get an MP4 video plus an optional looping GIF (auto-shrunk toward 3 MB for clips up to 15 s) as a card in the HUD. `↩` copies the MP4 video file; use the card's *Copy as GIF* button for animated GIF, or `⌘⇧C` for GitHub markdown (`![bug](bug-….gif)`). Needs the Screen Recording permission, asked on first use.
 - **Pin to screen**: Pin any screenshot or text snippet as an always-on-top floating window for reference while you code.
 - **Copy for AI / Markdown Bundle**: Formats selected logs and screenshots into structured Markdown context ready for LLMs.
 - **Native Vision OCR & Instant Snap Text (`Option + T`)**: Extracts text and code snippets from captured images in the background; press `Option + T` anytime to drag-select text from videos/PDFs/images directly to your clipboard, while `Option + S` always captures an image and `Option + R` records video.
@@ -151,7 +151,7 @@ cd ClipStick
 |---|---|
 | **`Option + S`** | **Take Area Screenshot** *(Instant, saves to clipboard & history — no 4-key gymnastics!)* |
 | **`Option + T`** | **Snap Text (Instant OCR)** *(Drag over any video, image, or PDF to copy extracted text straight to clipboard)* |
-| **`Option + R`** | **Record Bug Clip** *(Area select → records 60fps video & GIF <3MB)* |
+| **`Option + R`** | **Record Bug Clip** *(Area select → compact MP4 ≤10MB for 30s & GIF <3MB)* |
 | **`Option + C`** | **Pick Color** *(Any pixel HEX / RGB / HSL copy)* |
 | **`Option + Space`** | **Toggle ClipStick Overlay** |
 | `Cmd + Shift + C` | Copy Bug Clip as GitHub Markdown (`![bug](bug.gif)`) |

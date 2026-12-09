@@ -124,6 +124,8 @@ enum SelfTest {
                 check(CGImageSourceGetCount(src) >= 20, "GIF has ~12 fps frames", "\(CGImageSourceGetCount(src)) frames")
             }
             check(poster != nil && poster!.width > 0, "poster frame extracted")
+            let max30sBytes = FrameWriter.targetBitRate(width: 1280, height: 720) * 30 / 8
+            check(max30sBytes <= 10_000_000, "30s MP4 bitrate caps output under 10 MB", "\(max30sBytes / 1_000_000) MB max")
 
             // Verify recorded `.video` clip exports/copies as MP4 even when a companion GIF exists (and even if legacy `text` pointed to GIF).
             let vidID = UUID()

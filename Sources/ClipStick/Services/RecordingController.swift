@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 
 /// Orchestrates "Record Bug Clip": select area → record (pill with timer + Stop) → MP4 + GIF → clip in the HUD.
@@ -80,6 +81,25 @@ final class RecordingController: ObservableObject {
             let fm = FileManager.default
             let mp4Dest = storage.blobURL(mp4Name)
             do { try fm.moveItem(at: mp4, to: mp4Dest) } catch { return nil }
+            // Hard cap: ensure recorded MP4 stays ≤ 10 MB (10_000_000 bytes).
+            let rawSize = (try? mp4Dest.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            if rawSize > 10_000_000 {
+                let shrunk = storage.blobURL("\(id.uuidString)-compact.mp4")
+                if let exp = AVAssetExportSession(asset: AVURLAsset(url: mp4Dest), presetName: AVAssetExportPresetMediumQuality) {
+                    exp.outputURL = shrunk
+                    exp.outputFileType = .mp4
+                    exp.fileLengthLimit = 9_500_000
+                    exp.shouldOptimizeForNetworkUse = true
+                    await exp.export()
+                    if exp.status == .completed,
+                       ((try? shrunk.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? Int.max) <= 10_000_000 {
+                        try? fm.removeItem(at: mp4Dest)
+                        try? fm.moveItem(at: shrunk, to: mp4Dest)
+                    } else {
+                        try? fm.removeItem(at: shrunk)
+                    }
+                }
+            }
             let gif = await GIFEncoder.encode(video: mp4Dest, output: storage.blobURL(gifName))
             if gif == nil { try? fm.removeItem(at: storage.blobURL(gifName)) }
             var posterSaved = false

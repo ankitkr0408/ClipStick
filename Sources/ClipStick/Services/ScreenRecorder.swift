@@ -11,6 +11,11 @@ final class FrameWriter: NSObject, SCStreamOutput, @unchecked Sendable {
     private var started = false
     private var frames = 0
 
+    static func targetBitRate(width: Int, height: Int) -> Int {
+        // Cap at 1.6 Mbps (≤ 6 MB for 30 s) with a 450 kbps floor so a full 30 s clip stays well under 10 MB.
+        min(1_600_000, max(450_000, width * height))
+    }
+
     init(url: URL, width: Int, height: Int) throws {
         writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
         input = AVAssetWriterInput(mediaType: .video, outputSettings: [
@@ -18,9 +23,10 @@ final class FrameWriter: NSObject, SCStreamOutput, @unchecked Sendable {
             AVVideoWidthKey: width,
             AVVideoHeightKey: height,
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: min(8_000_000, max(800_000, width * height * 3)),
-                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-                AVVideoExpectedSourceFrameRateKey: 30,
+                AVVideoAverageBitRateKey: Self.targetBitRate(width: width, height: height),
+                AVVideoProfileLevelKey: AVVideoProfileLevelH264MainAutoLevel,
+                AVVideoExpectedSourceFrameRateKey: 20,
+                AVVideoMaxKeyFrameIntervalKey: 60,
             ],
         ])
         input.expectsMediaDataInRealTime = true
@@ -168,10 +174,10 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
         let own = content.applications.filter { $0.bundleIdentifier == Bundle.main.bundleIdentifier }
         let filter = SCContentFilter(display: display, excludingApplications: own, exceptingWindows: [])
 
-        // Region in display points, top-left origin.
+        // Region in display points, top-left origin. Compact 720p @ 20 fps keeps 30 s clips under 10 MB.
         let local = CGRect(x: rect.minX - screen.frame.minX, y: screen.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
         let scale = screen.backingScaleFactor
-        let cap: CGFloat = 1920
+        let cap: CGFloat = 1280
         let ratio = min(1, cap / max(rect.width * scale, rect.height * scale))
         let pw = max(2, Int(rect.width * scale * ratio) / 2 * 2), ph = max(2, Int(rect.height * scale * ratio) / 2 * 2)
 
@@ -179,7 +185,7 @@ final class ScreenRecorder: NSObject, SCStreamDelegate {
         config.sourceRect = local
         config.width = pw
         config.height = ph
-        config.minimumFrameInterval = CMTime(value: 1, timescale: 30)
+        config.minimumFrameInterval = CMTime(value: 1, timescale: 20)
         config.pixelFormat = kCVPixelFormatType_32BGRA
         config.showsCursor = true
         config.queueDepth = 6
