@@ -82,9 +82,9 @@ This happens when someone runs the build-from-source script on a Mac that doesn'
 #### Solution:
 **You do not need to install Xcode or any developer tools!**
 We provide a universal pre-compiled binary that runs directly on any Mac:
-1. Download the pre-built application:  
-   👉 **[Download ClipStick.zip (Universal Binary)](https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip)**
-2. Unzip it and drag **`ClipStick.app`** directly into your **Applications** folder.
+1. Download the pre-compiled Mac installer directly:  
+   👉 **[Download ClipStick.dmg (Universal Binary)](https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.dmg)**
+2. Open **`ClipStick.dmg`** and drag **`ClipStick.app`** onto the **`Applications`** folder shortcut inside.
 3. Open it using **Right-Click → Open** on first launch. That's it!
 
 ---

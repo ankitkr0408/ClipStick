@@ -69,6 +69,21 @@ PLIST
 codesign --force --sign "${CODESIGN_IDENTITY:--}" "$APP" >/dev/null 2>&1 || true
 (cd build && rm -f "ClipStick-v$VERSION-macOS.zip" && zip -rq "ClipStick-v$VERSION-macOS.zip" "ClipStick.app")
 cp "build/ClipStick-v$VERSION-macOS.zip" "downloads/ClipStick.zip"
+
+# Build drag-and-drop macOS installer (.dmg)
+DMG_STAGE="build/dmg-root"
+rm -rf "$DMG_STAGE" "build/ClipStick-v$VERSION-macOS.dmg"
+mkdir -p "$DMG_STAGE"
+cp -R "$APP" "$DMG_STAGE/ClipStick.app"
+ln -s /Applications "$DMG_STAGE/Applications"
+if [ -f "assets/AppIcon.icns" ]; then
+    cp "assets/AppIcon.icns" "$DMG_STAGE/.VolumeIcon.icns"
+    SetFile -a C "$DMG_STAGE" >/dev/null 2>&1 || true
+fi
+hdiutil create -volname "ClipStick" -srcfolder "$DMG_STAGE" -ov -format UDZO "build/ClipStick-v$VERSION-macOS.dmg" >/dev/null
+rm -rf "$DMG_STAGE"
+cp "build/ClipStick-v$VERSION-macOS.dmg" "downloads/ClipStick.dmg"
+
 # Update manifest read by the in-app "Check for Updates…" (commit + push it together with downloads/ClipStick.zip).
 SHA=$(shasum -a 256 downloads/ClipStick.zip | awk '{print $1}')
 cat > version.json <<JSON
@@ -79,4 +94,4 @@ cat > version.json <<JSON
   "notes": "${RELEASE_NOTES:-Bug fixes and improvements.}"
 }
 JSON
-echo "Built $APP, build/ClipStick-v$VERSION-macOS.zip, downloads/ClipStick.zip and version.json"
+echo "Built $APP, build/ClipStick-v$VERSION-macOS.zip, build/ClipStick-v$VERSION-macOS.dmg, downloads/ClipStick.dmg, downloads/ClipStick.zip and version.json"

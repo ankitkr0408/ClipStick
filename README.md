@@ -1,26 +1,14 @@
-<p align="center">
-  <img src="assets/logo.png" alt="ClipStick Logo" width="128" height="128">
+<div align="center">
+  <img src="assets/logo.png" alt="ClipStick Logo" width="110" height="110">
+  <h1>ClipStick</h1>
+  <p>Free and open source alternative to CleanShot X, Paste, and TextSniper — 100% local on macOS.</p>
+  <h3>
+    <a href="https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.dmg">⬇ Download ClipStick.dmg</a>
+  </h3>
+  <sub>Works on all Macs (Apple Silicon + Intel) · macOS 14+ · MIT License</sub>
   <br/>
-  <h1 align="center">ClipStick</h1>
-</p>
-
-A lightweight, native macOS clipboard manager built in Swift and SwiftUI, designed for developer workflows, visual debugging, and AI bug analysis.
-
-[![macOS](https://img.shields.io/badge/platform-macOS%2014%2B-blue.svg)](https://apple.com/macos)
-[![Swift](https://img.shields.io/badge/swift-5.9%2B-orange.svg)](https://swift.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
----
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip">
-    <img src="https://img.shields.io/badge/⬇️%20Download%20ClipStick%20for%20Mac%20(Universal%20Binary)-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download ClipStick">
-  </a>
-  <br/>
-  <sub><b>No Xcode, No Terminal, No Setup required.</b> Just download, unzip, and drag to Applications!</sub>
-  <br/>
-  <sub>👉 <b>Facing an issue or security prompt?</b> Check the <a href="SUPPORT_GUIDE.md"><b>Support & Troubleshooting Guide (with Screenshots)</b></a></sub>
-</p>
+  <sub>👉 Facing an issue or security prompt? Check the <a href="SUPPORT_GUIDE.md"><b>Support & Troubleshooting Guide (with Screenshots)</b></a></sub>
+</div>
 
 > [!TIP]
 > **First-Time macOS Warning?** If macOS shows *"Apple could not verify..."*, this is 100% normal for open-source Mac tools. Simply **Right-Click → Open** (or go to *System Settings → Privacy & Security → Open Anyway*). ClipStick is 100% local and offline. [See visual step-by-step instructions →](SUPPORT_GUIDE.md#scenario-1-macos-security-warning-clipstick-not-opened--cannot-verify-developer)
@@ -103,11 +91,11 @@ Your clipboard contains your most sensitive data — passwords, credentials, per
 
 ## 🚀 Installation Guide
 
-### Option 1: Direct Download (Pre-built App — 370 KB, Zero Terminal ⭐️)
+### Option 1: Direct Download (`ClipStick.dmg` — Zero Terminal ⭐️)
 
-1. **[Click here to download `ClipStick.zip`](https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip)**.
-2. Double-click the downloaded `ClipStick.zip` file to extract `ClipStick.app`.
-3. Drag **`ClipStick.app`** into your **`Applications`** folder and open it!
+1. **[Click here to download `ClipStick.dmg`](https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.dmg)**.
+2. Open the downloaded **`ClipStick.dmg`** file.
+3. Drag **`ClipStick.app`** onto the **`Applications`** folder shortcut inside and launch it!
 
 > **Note on first launch:** Since ClipStick is an independent open-source project, macOS Gatekeeper may show a prompt. Simply **Right-Click (or Control-Click) `ClipStick.app` → Open → Click "Open"**.
 

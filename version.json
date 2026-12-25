@@ -1,6 +1,6 @@
 {
   "version": "0.3.7",
   "url": "https://raw.githubusercontent.com/ankitkr0408/ClipStick/main/downloads/ClipStick.zip",
-  "sha256": "3e8b8ea8aabfe8786e40535813b8bc2c152bc0a1e7aa149e018a05937884123d",
+  "sha256": "51ae1bce36e639380d5705925152ccbc4472ff6ca04756b40ead9b5039d0c29f",
   "notes": "Record compact 720p @ 20 fps MP4 clips capped under 10 MB for 30s recordings."
 }
